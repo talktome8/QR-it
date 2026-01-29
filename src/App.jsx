@@ -7,7 +7,6 @@ import SavedPage from './pages/SavedPage';
 import { ToastProvider } from './components/common/Toast';
 import { QRProvider } from './hooks/useQRContext';
 import { ThemeProvider } from './hooks/useTheme';
-import { HistoryProvider } from './hooks/useHistory';
 
 /**
  * Main App component
@@ -18,16 +17,14 @@ function App() {
     <ThemeProvider>
       <ToastProvider>
         <QRProvider>
-          <HistoryProvider>
-            <Routes>
-              <Route path="/" element={<Layout />}>
-                <Route index element={<HomePage />} />
-                <Route path="generator" element={<GeneratorPage />} />
-                <Route path="templates" element={<TemplatesPage />} />
-                <Route path="saved" element={<SavedPage />} />
-              </Route>
-            </Routes>
-          </HistoryProvider>
+          <Routes>
+            <Route path="/" element={<Layout />}>
+              <Route index element={<HomePage />} />
+              <Route path="generator" element={<GeneratorPage />} />
+              <Route path="templates" element={<TemplatesPage />} />
+              <Route path="saved" element={<SavedPage />} />
+            </Route>
+          </Routes>
         </QRProvider>
       </ToastProvider>
     </ThemeProvider>

@@ -1,39 +1,40 @@
 # QR-it 🎨
 
-A modern, feature-rich web application for generating custom-designed QR codes. Built with React, Vite, and Tailwind CSS.
-
-![QR-it Preview](./docs/preview.png)
+A modern, feature-rich web application for generating custom-designed QR codes with reliable scanning. Built with React, Vite, and Tailwind CSS.
 
 ## ✨ Features
 
 ### Core Functionality
 - **Universal QR Generation**: Generate QR codes for URLs, text, email, phone, SMS, WiFi networks, and vCards
 - **Real-time Preview**: See changes instantly as you customize your design
-- **High Reliability**: All QR codes are validated for scannability
-- **Multiple Export Formats**: Download as high-quality PNG, SVG, or print-ready high-DPI images
+- **Scan Validation**: Automatic quality assessment with warnings for potential scanning issues
+- **Multiple Export Formats**: Download as PNG, SVG, or print-ready high-DPI images
 
-### Advanced Customization
+### Design Customization
+- **Full Color Picker**: Choose any color with hex input, not just presets
 - **Gradient Colors**: Apply linear or radial gradients to dots, corners, and backgrounds
 - **Metallic Presets**: Gold, Silver, Bronze, Rose Gold, Chrome, and Holographic finishes
 - **Multiple Dot Styles**: Square, dots, rounded, extra-rounded, classy, and classy-rounded
 - **Corner Styles**: Customize corner squares and corner dots independently
-- **Shape Masks**: Circle, rounded, hexagon, heart, star, shield, diamond - or upload custom SVG
-- **Logo Integration**: Add your brand logo with automatic error correction adjustment
-- **Contrast Validation**: Real-time WCAG contrast checking for scannable designs
+- **QR Shape**: Square (default) or Circle shape
+- **Logo Integration**: Add your brand logo with automatic high error correction
+- **Transparent Background**: Export QR codes without background for placement on any surface
+
+### Scan Quality Features
+- **Contrast Validation**: Real-time contrast checking between foreground and background
+- **Low Contrast Warnings**: Visual warnings when colors may cause scanning issues
+- **Margin Recommendations**: Guidance on quiet zone requirements
+- **Logo Size Limits**: Automatic recommendations to keep logos scannable
 
 ### User Experience
-- **Dark/Light Mode**: Toggle between dark and light themes, with system preference detection
-- **Undo/Redo**: Full history management for design changes
+- **Dark/Light Mode**: Toggle between themes with system preference detection
 - **Pre-made Templates**: Quick-start templates for common use cases
-- **Style Presets**: One-click presets (Classic, Social, Business, Payment, Creative, Minimal)
-- **Save & Share**: Save designs locally and share via unique URLs
-- **Responsive Design**: Works beautifully on desktop and mobile devices
-- **Accessibility**: WCAG compliant with keyboard navigation support
+- **Responsive Design**: Works on desktop and mobile devices
 
 ### Export Options
-- **PNG**: Web-optimized raster images
-- **SVG**: Scalable vector graphics for design tools
-- **Print-Ready**: High-resolution exports at 300 DPI for professional printing
+- **PNG**: Raster images with optional transparent background
+- **SVG**: Scalable vectors with optional transparent background
+- **Print-Ready**: High-resolution exports at 300 DPI
 
 ## 🚀 Quick Start
 
@@ -45,8 +46,8 @@ A modern, feature-rich web application for generating custom-designed QR codes. 
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/qr-it.git
-cd qr-it
+git clone https://github.com/talktome8/QR-it.git
+cd QR-it
 
 # Install dependencies
 npm install
@@ -72,9 +73,9 @@ npm run preview
 ```
 qr-it/
 ├── public/
-│   └── favicon.svg           # App favicon
+│   └── favicon.svg
 ├── src/
-│   ├── assets/               # Static assets (images, icons)
+│   ├── assets/               # Static assets
 │   ├── components/
 │   │   ├── common/           # Reusable UI components
 │   │   │   ├── Button.jsx
@@ -82,238 +83,148 @@ qr-it/
 │   │   │   ├── Modal.jsx
 │   │   │   ├── ColorPicker.jsx
 │   │   │   ├── AdvancedColorPicker.jsx  # Gradient & metallic colors
-│   │   │   ├── ShapeEditor.jsx          # Shape mask editor
 │   │   │   ├── Select.jsx
 │   │   │   ├── Slider.jsx
 │   │   │   ├── Tabs.jsx
 │   │   │   ├── Card.jsx
 │   │   │   └── Toast.jsx
-│   │   ├── layout/           # Layout components
+│   │   ├── layout/
 │   │   │   ├── Layout.jsx
 │   │   │   ├── Header.jsx
 │   │   │   └── Footer.jsx
-│   │   └── qr/               # QR-specific components
-│   │       ├── QRPreview.jsx
-│   │       ├── QRInput.jsx
-│   │       ├── QRCustomizer.jsx
-│   │       └── QRValidator.jsx   # Scan validation
-│   ├── hooks/                # Custom React hooks
-│   │   ├── useQRContext.jsx  # Global QR state management
-│   │   ├── useHistory.jsx    # Undo/redo functionality
-│   │   ├── useTheme.jsx      # Dark/light mode
-│   │   ├── useForm.js
-│   │   ├── useLocalStorage.js
-│   │   └── useDebounce.js
-│   ├── pages/                # Route pages
+│   │   └── qr/
+│   │       ├── QRPreview.jsx      # QR rendering & download
+│   │       ├── QRInput.jsx        # Data input forms
+│   │       └── QRCustomizer.jsx   # Style controls
+│   ├── hooks/
+│   │   ├── useQRContext.jsx       # QR state management
+│   │   ├── useTheme.jsx           # Dark/light mode
+│   │   └── useLocalStorage.js     # Persistent storage
+│   ├── pages/
 │   │   ├── HomePage.jsx
 │   │   ├── GeneratorPage.jsx
 │   │   ├── TemplatesPage.jsx
 │   │   └── SavedPage.jsx
-│   ├── services/             # Business logic & API
-│   │   ├── qrService.js      # QR generation logic
-│   │   └── storageService.js # Local storage operations
-│   ├── styles/
-│   │   └── index.css         # Global styles & Tailwind
-│   ├── utils/                # Utility functions
+│   ├── services/
+│   │   └── qrService.js           # QR generation service
+│   ├── utils/
 │   │   ├── helpers.js
 │   │   └── validators.js
-│   ├── App.jsx               # Main App component
-│   └── main.jsx              # Entry point
-├── index.html
+│   ├── styles/
+│   │   └── index.css
+│   ├── App.jsx
+│   └── main.jsx
 ├── package.json
 ├── vite.config.js
 ├── tailwind.config.js
-├── postcss.config.js
 └── README.md
 ```
 
-## 🏗️ Architecture
+## 🎨 How to Use
 
-### State Management
-The app uses React Context for global state management via `useQRContext`. This provides:
-- Current QR configuration
-- Saved designs management
-- Preset application
-- Shareable link generation
+### Creating a QR Code
 
-### QR Generation
-QR codes are generated using `qr-code-styling`, which provides:
-- High-quality rendering
-- Extensive customization options
-- Logo embedding support
-- SVG and PNG export
+1. **Enter Data**: Go to the Generator page and enter your URL or text
+2. **Choose Style**: Use the tabs to customize:
+   - **Presets**: Quick-start templates
+   - **Colors**: Full color picker with gradients and metallic options
+   - **Style**: Dot and corner styles, QR shape (square/circle)
+   - **Logo**: Upload a center logo (auto-sets high error correction)
+   - **Settings**: Error correction, size, and margins
+3. **Download**: Click Download and choose PNG, SVG, or Print-Ready
 
-### Styling
-- **Tailwind CSS** for utility-first styling
-- **CSS Variables** for theme tokens
-- **Component-level styles** for complex animations
+### Transparent Background Export
 
-## 🎨 Customization Guide
+1. Go to the **Colors** tab in the customizer
+2. Check **"Transparent Background"**
+3. The preview will show a checkerboard pattern indicating transparency
+4. Download as PNG or SVG - the background will be transparent
 
-### Adding New Presets
+### QR Shape Options
 
-Edit `src/hooks/useQRContext.jsx`:
+The app supports two QR shapes that are fully scannable:
 
-```javascript
-export const QR_PRESETS = {
-  // ... existing presets
-  myCustomPreset: {
-    name: 'My Custom',
-    description: 'Description here',
-    config: {
-      ...DEFAULT_QR_CONFIG,
-      dotsType: 'rounded',
-      dotsColor: '#your-color',
-      // ... other options
-    },
-  },
-};
-```
+| Shape | Description |
+|-------|-------------|
+| **Square** | Standard rectangular QR code (default) |
+| **Circle** | Round QR code with circular boundary |
 
-### Adding New Templates
+Both shapes maintain full scan reliability.
 
-Edit `src/pages/TemplatesPage.jsx`:
+### Scan Quality Validation
 
-```javascript
-const TEMPLATES = [
-  // ... existing templates
-  {
-    id: 'my-template',
-    name: 'My Template',
-    description: 'Template description',
-    icon: '🎯',
-    preset: 'default',
-    placeholder: 'https://example.com',
-    category: 'Custom',
-  },
-];
-```
+The app automatically validates scan quality and shows warnings:
 
-### Extending QR Options
+- **Excellent/Good**: ✅ No issues, QR will scan reliably
+- **Fair**: ⚠️ May have issues - suggestions provided
+- **Poor**: ❌ Likely to fail - immediate action needed
 
-The `qrService.js` maps our config to `qr-code-styling` options. To add new options:
+Common warnings:
+- Low contrast between QR and background
+- Small quiet zone (margin)
+- Logo too large
+- Missing high error correction with logo
 
-1. Add the option to `DEFAULT_QR_CONFIG` in `useQRContext.jsx`
-2. Map it in `mapConfigToOptions()` in `qrService.js`
-3. Add UI controls in `QRCustomizer.jsx`
+### Color & Gradient System
 
-## 🔧 Configuration Options
+**Solid Colors**: Use the color picker to choose any hex color
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `data` | string | `''` | Content to encode |
-| `width` | number | `300` | QR code width in pixels |
-| `height` | number | `300` | QR code height in pixels |
-| `margin` | number | `10` | Margin around QR code |
-| `dotsType` | string | `'rounded'` | Dot style |
-| `dotsColor` | string | `'#000000'` | Dot color |
-| `cornersSquareType` | string | `'extra-rounded'` | Corner square style |
-| `cornersSquareColor` | string | `'#000000'` | Corner square color |
-| `cornersDotType` | string | `'dot'` | Corner dot style |
-| `cornersDotColor` | string | `'#000000'` | Corner dot color |
-| `backgroundColor` | string | `'#ffffff'` | Background color |
-| `image` | string | `null` | Logo image URL/data URL |
-| `imageSize` | number | `0.4` | Logo size (0.1-0.5) |
-| `errorCorrectionLevel` | string | `'Q'` | Error correction (L/M/Q/H) |
+**Gradients**: Switch to gradient mode and configure:
+- Gradient type (linear/radial)
+- Rotation angle
+- Multiple color stops
 
-## 🚢 Deployment
+**Metallic Presets**: One-click metallic finishes:
+- Gold, Silver, Bronze
+- Rose Gold, Chrome, Holographic
 
-### Vercel
+## 🔧 Technical Details
+
+### QR Code Generation
+
+Uses [qr-code-styling](https://github.com/nicklasoverby/qr-code-styling) library which provides:
+- Multiple dot and corner styles
+- Gradient support
+- Logo embedding
+- Circle shape mask
+- High-quality SVG and PNG export
+
+### Error Correction Levels
+
+| Level | Recovery | Best For |
+|-------|----------|----------|
+| L (Low) | 7% | Smallest QR, clean environments |
+| M (Medium) | 15% | Balanced size and recovery |
+| Q (Quartile) | 25% | Recommended default |
+| H (High) | 30% | Required when using logos |
+
+## 🛠️ Development
+
+### Available Scripts
 
 ```bash
-npm i -g vercel
-vercel
+npm run dev      # Start development server
+npm run build    # Build for production
+npm run preview  # Preview production build
+npm run lint     # Run ESLint
 ```
 
-### Netlify
+### Technologies Used
 
-```bash
-npm run build
-# Upload 'dist' folder to Netlify
-```
+- **React 18**: UI framework
+- **Vite 5**: Build tool
+- **Tailwind CSS 3**: Styling
+- **qr-code-styling**: QR generation
+- **react-colorful**: Color picker
+- **lucide-react**: Icons
+- **react-router-dom**: Routing
 
-### Docker
+## 📝 License
 
-```dockerfile
-FROM node:18-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-RUN npm install -g serve
-CMD ["serve", "-s", "dist", "-l", "3000"]
-```
-
-### Environment Variables
-
-Create a `.env` file for any environment-specific configuration:
-
-```env
-VITE_APP_NAME=QR-it
-VITE_API_URL=https://api.example.com
-```
-
-## 🧪 Testing
-
-```bash
-# Run linting
-npm run lint
-
-# Type checking (if using TypeScript)
-npm run typecheck
-```
-
-## 📝 API Reference
-
-### useQR Hook
-
-```javascript
-const {
-  qrConfig,           // Current QR configuration
-  updateConfig,       // Update single config property
-  updateConfigBatch,  // Update multiple properties
-  resetConfig,        // Reset to defaults
-  applyPreset,        // Apply a preset
-  savedDesigns,       // Array of saved designs
-  saveDesign,         // Save current design
-  loadDesign,         // Load a saved design
-  deleteDesign,       // Delete a saved design
-  getShareableLink,   // Get shareable URL
-} = useQR();
-```
-
-### QR Service Functions
-
-```javascript
-import { 
-  createQRCode,       // Create QR instance
-  downloadAsPNG,      // Download as PNG
-  downloadAsSVG,      // Download as SVG
-  validateQRData,     // Validate input data
-  assessScannability, // Check scan quality
-} from '@/services/qrService';
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Commit changes: `git commit -am 'Add my feature'`
-4. Push to branch: `git push origin feature/my-feature`
-5. Submit a Pull Request
-
-## 📄 License
-
-MIT License - feel free to use this project for personal or commercial purposes.
+MIT License - feel free to use in your projects.
 
 ## 🙏 Acknowledgments
 
-- [qr-code-styling](https://github.com/ArtCodeStudio/qr-code-styling) - Beautiful QR code generation
-- [Lucide Icons](https://lucide.dev/) - Beautiful icon set
-- [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [React Colorful](https://github.com/omgovich/react-colorful) - Color picker component
-
----
-
-Made with ❤️ by the QR-it team
+- [qr-code-styling](https://github.com/nicklasoverby/qr-code-styling) for the QR generation library
+- [react-colorful](https://github.com/omgovich/react-colorful) for the color picker
+- [Lucide](https://lucide.dev/) for the beautiful icons

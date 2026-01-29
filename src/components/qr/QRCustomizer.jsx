@@ -7,22 +7,19 @@ import {
   Upload,
   Sparkles,
   Settings2,
-  Shapes,
-  Undo2,
-  Redo2
+  AlertTriangle,
+  Info
 } from 'lucide-react';
-import { useQR, QR_PRESETS, METALLIC_COLORS, SHAPE_PRESETS } from '@/hooks/useQRContext';
-import { useHistory } from '@/hooks/useHistory';
+import { useQR, QR_PRESETS, METALLIC_COLORS } from '@/hooks/useQRContext';
 import { useToast } from '@/components/common/Toast';
 import { readFileAsDataURL, validateImageFile } from '@/utils/helpers';
 import AdvancedColorPicker from '@/components/common/AdvancedColorPicker';
-import ShapeEditor from '@/components/common/ShapeEditor';
 import Select from '@/components/common/Select';
 import Slider from '@/components/common/Slider';
 import { cn } from '@/utils/helpers';
 
 /**
- * Dot style options for QR code
+ * Dot style options for QR code - All work with qr-code-styling
  */
 const DOT_STYLES = [
   { value: 'square', label: 'Square' },
@@ -34,7 +31,7 @@ const DOT_STYLES = [
 ];
 
 /**
- * Corner square style options
+ * Corner square style options - All work with qr-code-styling
  */
 const CORNER_SQUARE_STYLES = [
   { value: 'square', label: 'Square' },
@@ -43,7 +40,7 @@ const CORNER_SQUARE_STYLES = [
 ];
 
 /**
- * Corner dot style options
+ * Corner dot style options - All work with qr-code-styling
  */
 const CORNER_DOT_STYLES = [
   { value: 'square', label: 'Square' },
@@ -61,55 +58,64 @@ const ERROR_CORRECTION_LEVELS = [
 ];
 
 /**
- * Style configuration tabs
+ * Shape options - Only shapes that actually work
+ */
+const SHAPE_OPTIONS = [
+  { value: 'square', label: 'Square (Default)' },
+  { value: 'circle', label: 'Circle' },
+];
+
+/**
+ * Style configuration tabs - Simplified to working features only
  */
 const STYLE_TABS = [
   { id: 'presets', label: 'Presets', icon: Sparkles },
   { id: 'colors', label: 'Colors', icon: Palette },
-  { id: 'shape', label: 'Shape', icon: Square },
-  { id: 'mask', label: 'Mask', icon: Shapes },
+  { id: 'style', label: 'Style', icon: Square },
   { id: 'logo', label: 'Logo', icon: ImageIcon },
-  { id: 'advanced', label: 'Advanced', icon: Settings2 },
+  { id: 'settings', label: 'Settings', icon: Settings2 },
 ];
 
 /**
+ * Calculate color contrast ratio for scan validation
+ */
+function getContrastRatio(color1, color2) {
+  const getLuminance = (hex) => {
+    const rgb = parseInt(hex.replace('#', ''), 16);
+    const r = ((rgb >> 16) & 255) / 255;
+    const g = ((rgb >> 8) & 255) / 255;
+    const b = (rgb & 255) / 255;
+    const toLinear = (c) => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  };
+  
+  try {
+    const l1 = getLuminance(color1);
+    const l2 = getLuminance(color2);
+    const lighter = Math.max(l1, l2);
+    const darker = Math.min(l1, l2);
+    return (lighter + 0.05) / (darker + 0.05);
+  } catch {
+    return 21; // Assume good contrast on error
+  }
+}
+
+/**
  * QR Customizer component for styling the QR code
+ * Cleaned up to only show controls that actually work
  */
 function QRCustomizer() {
   const { qrConfig, updateConfig, updateConfigBatch, applyPreset } = useQR();
   const { success, error } = useToast();
   const [activeTab, setActiveTab] = useState('presets');
   const fileInputRef = useRef(null);
-  
-  // History for undo/redo
-  const { pushState, undo, redo, canUndo, canRedo } = useHistory();
-  
-  // Wrapper to save state before changes
-  const saveAndUpdate = useCallback((key, value) => {
-    pushState(qrConfig);
-    updateConfig(key, value);
-  }, [pushState, qrConfig, updateConfig]);
-  
-  const saveAndUpdateBatch = useCallback((updates) => {
-    pushState(qrConfig);
-    updateConfigBatch(updates);
-  }, [pushState, qrConfig, updateConfigBatch]);
-  
-  // Handle undo
-  const handleUndo = useCallback(() => {
-    const prevState = undo();
-    if (prevState) {
-      updateConfigBatch(prevState);
-    }
-  }, [undo, updateConfigBatch]);
-  
-  // Handle redo
-  const handleRedo = useCallback(() => {
-    const nextState = redo();
-    if (nextState) {
-      updateConfigBatch(nextState);
-    }
-  }, [redo, updateConfigBatch]);
+
+  // Calculate contrast warning
+  const contrastRatio = getContrastRatio(
+    qrConfig.dotsColor || '#000000', 
+    qrConfig.transparentBackground ? '#ffffff' : (qrConfig.backgroundColor || '#ffffff')
+  );
+  const hasContrastWarning = contrastRatio < 4;
 
   // Handle logo upload
   const handleLogoUpload = useCallback(async (e) => {
@@ -128,7 +134,7 @@ function QRCustomizer() {
         image: dataUrl,
         errorCorrectionLevel: 'H', // Auto-set high error correction for logos
       });
-      success('Logo uploaded successfully');
+      success('Logo uploaded! Error correction set to High for best results.');
     } catch (err) {
       error('Failed to upload logo');
     }
@@ -144,92 +150,107 @@ function QRCustomizer() {
 
   // Render presets tab
   const renderPresets = () => (
-    <div className="grid grid-cols-2 gap-3">
-      {Object.entries(QR_PRESETS).map(([key, preset]) => (
-        <button
-          key={key}
-          onClick={() => applyPreset(key)}
-          className={cn(
-            'p-4 rounded-xl border-2 text-left transition-all',
-            'hover:border-primary-500 hover:shadow-md',
-            qrConfig.dotsType === preset.config.dotsType && 
-            qrConfig.dotsColor === preset.config.dotsColor
-              ? 'border-primary-500 bg-primary-50'
-              : 'border-gray-200'
-          )}
-        >
-          <div 
-            className="w-10 h-10 rounded-lg mb-2"
-            style={{ 
-              backgroundColor: preset.config.dotsColor,
-              border: preset.config.dotsColor === '#ffffff' ? '1px solid #e5e7eb' : 'none'
-            }}
-          />
-          <p className="font-medium text-gray-900">{preset.name}</p>
-          <p className="text-xs text-gray-500 mt-0.5">{preset.description}</p>
-        </button>
-      ))}
+    <div className="space-y-4">
+      <p className="text-sm text-gray-500 dark:text-gray-400">
+        Quick-start templates with optimized scan reliability
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        {Object.entries(QR_PRESETS).map(([key, preset]) => (
+          <button
+            key={key}
+            onClick={() => applyPreset(key)}
+            className={cn(
+              'p-4 rounded-xl border-2 text-left transition-all',
+              'hover:border-primary-500 hover:shadow-md',
+              qrConfig.dotsType === preset.config.dotsType && 
+              qrConfig.dotsColor === preset.config.dotsColor
+                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
+                : 'border-gray-200 dark:border-gray-700'
+            )}
+          >
+            <div 
+              className="w-10 h-10 rounded-lg mb-2"
+              style={{ 
+                backgroundColor: preset.config.dotsColor,
+                border: preset.config.dotsColor === '#ffffff' ? '1px solid #e5e7eb' : 'none'
+              }}
+            />
+            <p className="font-medium text-gray-900 dark:text-gray-100">{preset.name}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{preset.description}</p>
+          </button>
+        ))}
+      </div>
     </div>
   );
 
-  // Render colors tab with advanced gradient support
+  // Render colors tab with gradient support and contrast warnings
   const renderColors = () => (
     <div className="space-y-6">
+      {/* Contrast Warning */}
+      {hasContrastWarning && (
+        <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg flex items-start gap-2">
+          <AlertTriangle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
+          <div className="text-sm">
+            <p className="font-medium text-yellow-800 dark:text-yellow-200">Low Contrast Warning</p>
+            <p className="text-yellow-700 dark:text-yellow-300 mt-1">
+              The current colors may cause scanning issues. Try using darker foreground or lighter background colors.
+            </p>
+          </div>
+        </div>
+      )}
+
       <AdvancedColorPicker
-        label="Dots/Modules Color"
+        label="QR Code Color (Foreground)"
         value={qrConfig.dotsColor}
-        onChange={(color) => {
-          pushState(qrConfig);
-          updateConfig('dotsColor', color);
-        }}
+        onChange={(color) => updateConfig('dotsColor', color)}
         gradient={qrConfig.dotsGradient}
-        onGradientChange={(gradient) => {
-          pushState(qrConfig);
-          updateConfig('dotsGradient', gradient);
-        }}
+        onGradientChange={(gradient) => updateConfig('dotsGradient', gradient)}
         showContrast
-        contrastWith={qrConfig.backgroundColor}
+        contrastWith={qrConfig.transparentBackground ? '#ffffff' : qrConfig.backgroundColor}
       />
-      <AdvancedColorPicker
-        label="Background Color"
-        value={qrConfig.backgroundColor}
-        onChange={(color) => {
-          pushState(qrConfig);
-          updateConfig('backgroundColor', color);
-        }}
-        gradient={qrConfig.backgroundGradient}
-        onGradientChange={(gradient) => {
-          pushState(qrConfig);
-          updateConfig('backgroundGradient', gradient);
-        }}
-      />
+
+      {/* Transparent Background Toggle */}
+      <div className="space-y-2">
+        <label className="flex items-center gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={qrConfig.transparentBackground || false}
+            onChange={(e) => updateConfig('transparentBackground', e.target.checked)}
+            className="w-5 h-5 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+          />
+          <div>
+            <span className="font-medium text-gray-700 dark:text-gray-300">Transparent Background</span>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Remove background for PNG/SVG exports (place on any color)
+            </p>
+          </div>
+        </label>
+      </div>
+
+      {!qrConfig.transparentBackground && (
+        <AdvancedColorPicker
+          label="Background Color"
+          value={qrConfig.backgroundColor}
+          onChange={(color) => updateConfig('backgroundColor', color)}
+          gradient={qrConfig.backgroundGradient}
+          onGradientChange={(gradient) => updateConfig('backgroundGradient', gradient)}
+        />
+      )}
+
       <AdvancedColorPicker
         label="Corner Squares Color"
         value={qrConfig.cornersSquareColor}
-        onChange={(color) => {
-          pushState(qrConfig);
-          updateConfigBatch({
-            cornersSquareColor: color,
-          });
-        }}
+        onChange={(color) => updateConfig('cornersSquareColor', color)}
         gradient={qrConfig.cornersSquareGradient}
-        onGradientChange={(gradient) => {
-          pushState(qrConfig);
-          updateConfig('cornersSquareGradient', gradient);
-        }}
+        onGradientChange={(gradient) => updateConfig('cornersSquareGradient', gradient)}
       />
+      
       <AdvancedColorPicker
         label="Corner Dots Color"
         value={qrConfig.cornersDotColor}
-        onChange={(color) => {
-          pushState(qrConfig);
-          updateConfig('cornersDotColor', color);
-        }}
+        onChange={(color) => updateConfig('cornersDotColor', color)}
         gradient={qrConfig.cornersDotGradient}
-        onGradientChange={(gradient) => {
-          pushState(qrConfig);
-          updateConfig('cornersDotGradient', gradient);
-        }}
+        onGradientChange={(gradient) => updateConfig('cornersDotGradient', gradient)}
       />
       
       {/* Quick metallic presets */}
@@ -242,7 +263,6 @@ function QRCustomizer() {
             <button
               key={key}
               onClick={() => {
-                pushState(qrConfig);
                 updateConfigBatch({
                   dotsGradient: metallic,
                   cornersSquareGradient: metallic,
@@ -265,88 +285,41 @@ function QRCustomizer() {
     </div>
   );
 
-  // Render shape tab
-  const renderShape = () => (
+  // Render style tab - dot styles, corner styles, and shape
+  const renderStyle = () => (
     <div className="space-y-6">
       <Select
         label="Dot Style"
         value={qrConfig.dotsType}
-        onChange={(value) => {
-          pushState(qrConfig);
-          updateConfig('dotsType', value);
-        }}
+        onChange={(value) => updateConfig('dotsType', value)}
         options={DOT_STYLES}
       />
+      
       <Select
         label="Corner Square Style"
         value={qrConfig.cornersSquareType}
-        onChange={(value) => {
-          pushState(qrConfig);
-          updateConfig('cornersSquareType', value);
-        }}
+        onChange={(value) => updateConfig('cornersSquareType', value)}
         options={CORNER_SQUARE_STYLES}
       />
+      
       <Select
         label="Corner Dot Style"
         value={qrConfig.cornersDotType}
-        onChange={(value) => {
-          pushState(qrConfig);
-          updateConfig('cornersDotType', value);
-        }}
+        onChange={(value) => updateConfig('cornersDotType', value)}
         options={CORNER_DOT_STYLES}
       />
-      
-      {/* Dot size multiplier */}
-      <Slider
-        label="Dot Size"
-        value={Math.round((qrConfig.dotsSize || 1) * 100)}
-        onChange={(value) => {
-          pushState(qrConfig);
-          updateConfig('dotsSize', value / 100);
-        }}
-        min={50}
-        max={150}
-        unit="%"
-      />
-    </div>
-  );
-  
-  // Render mask/shape tab
-  const renderMask = () => (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-          QR Code Shape Mask
-        </label>
-        <p className="text-xs text-gray-500 dark:text-gray-400">
-          Apply a shape mask to create uniquely shaped QR codes
+
+      <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+        <Select
+          label="QR Code Shape"
+          value={qrConfig.shapeType || 'square'}
+          onChange={(value) => updateConfig('shapeType', value)}
+          options={SHAPE_OPTIONS}
+        />
+        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+          Circle shape creates a round QR code. Both shapes maintain full scan reliability.
         </p>
       </div>
-      
-      <ShapeEditor
-        value={qrConfig.shapeType || 'square'}
-        customSvg={qrConfig.customShapeSvg}
-        onChange={(shape) => {
-          pushState(qrConfig);
-          updateConfig('shapeType', shape);
-        }}
-        onCustomSvgChange={(svg) => {
-          pushState(qrConfig);
-          updateConfig('customShapeSvg', svg);
-        }}
-      />
-      
-      {/* Preview of current mask */}
-      {qrConfig.shapeType && qrConfig.shapeType !== 'square' && (
-        <div className="p-4 bg-primary-50 dark:bg-primary-900/20 rounded-lg">
-          <p className="text-sm text-primary-700 dark:text-primary-300">
-            <strong>Active Mask:</strong> {SHAPE_PRESETS[qrConfig.shapeType]?.name || 'Custom Shape'}
-          </p>
-          <p className="text-xs text-primary-600 dark:text-primary-400 mt-1">
-            Note: Shape masks are applied visually. Ensure the QR remains scannable.
-          </p>
-        </div>
-      )}
     </div>
   );
 
@@ -355,7 +328,7 @@ function QRCustomizer() {
     <div className="space-y-6">
       {/* Logo Upload */}
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           Center Logo
         </label>
         
@@ -364,7 +337,7 @@ function QRCustomizer() {
             <img 
               src={qrConfig.image} 
               alt="Logo preview" 
-              className="w-full h-full object-contain rounded-lg border border-gray-200"
+              className="w-full h-full object-contain rounded-lg border border-gray-200 dark:border-gray-700"
             />
             <button
               onClick={handleRemoveLogo}
@@ -376,8 +349,8 @@ function QRCustomizer() {
         ) : (
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="w-full p-6 border-2 border-dashed border-gray-300 rounded-xl 
-                       text-gray-500 hover:border-primary-500 hover:text-primary-500 
+            className="w-full p-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl 
+                       text-gray-500 dark:text-gray-400 hover:border-primary-500 hover:text-primary-500 
                        transition-all flex flex-col items-center gap-2"
           >
             <Upload className="w-8 h-8" />
@@ -403,7 +376,7 @@ function QRCustomizer() {
             value={Math.round(qrConfig.imageSize * 100)}
             onChange={(value) => updateConfig('imageSize', value / 100)}
             min={10}
-            max={50}
+            max={40}
             unit="%"
           />
           <Slider
@@ -418,17 +391,22 @@ function QRCustomizer() {
       )}
 
       {/* Logo Tips */}
-      <div className="p-4 bg-blue-50 rounded-lg">
-        <p className="text-sm text-blue-700">
-          <strong>Tip:</strong> For best scanning results, keep the logo size 
-          under 30% and use high error correction.
-        </p>
+      <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg flex items-start gap-2">
+        <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-blue-700 dark:text-blue-300">
+          <p className="font-medium">Logo Tips</p>
+          <ul className="mt-1 list-disc list-inside space-y-1 text-blue-600 dark:text-blue-400">
+            <li>Keep logo size under 30% for best scanning</li>
+            <li>Use simple, high-contrast logos</li>
+            <li>Error correction is auto-set to High when adding a logo</li>
+          </ul>
+        </div>
       </div>
     </div>
   );
 
-  // Render advanced tab
-  const renderAdvanced = () => (
+  // Render settings tab
+  const renderSettings = () => (
     <div className="space-y-6">
       <Select
         label="Error Correction Level"
@@ -436,29 +414,45 @@ function QRCustomizer() {
         onChange={(value) => updateConfig('errorCorrectionLevel', value)}
         options={ERROR_CORRECTION_LEVELS}
       />
-      <div className="p-4 bg-gray-50 rounded-lg text-sm text-gray-600">
-        <p className="font-medium text-gray-700 mb-1">About Error Correction</p>
-        <p>Higher error correction allows the QR code to be scanned even if partially damaged or obscured. Use "High" when adding a logo.</p>
+      
+      <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-sm">
+        <p className="font-medium text-gray-700 dark:text-gray-300 mb-2">About Error Correction</p>
+        <ul className="text-gray-600 dark:text-gray-400 space-y-1 list-disc list-inside">
+          <li><strong>Low (7%)</strong> - Smallest QR, minimal damage recovery</li>
+          <li><strong>Medium (15%)</strong> - Balanced size and recovery</li>
+          <li><strong>Quartile (25%)</strong> - Good recovery, recommended default</li>
+          <li><strong>High (30%)</strong> - Best recovery, required for logos</li>
+        </ul>
       </div>
 
       <Slider
         label="QR Code Size"
         value={qrConfig.width}
         onChange={(value) => updateConfigBatch({ width: value, height: value })}
-        min={150}
+        min={200}
         max={500}
         step={10}
         unit="px"
       />
 
       <Slider
-        label="Margin"
+        label="Margin (Quiet Zone)"
         value={qrConfig.margin}
         onChange={(value) => updateConfig('margin', value)}
         min={0}
         max={50}
         unit="px"
       />
+      
+      <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg flex items-start gap-2">
+        <AlertTriangle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-yellow-700 dark:text-yellow-300">
+          <p className="font-medium">Quiet Zone Required</p>
+          <p className="mt-1 text-yellow-600 dark:text-yellow-400">
+            A margin of at least 10px is recommended for reliable scanning. Some scanners may fail with no margin.
+          </p>
+        </div>
+      </div>
     </div>
   );
 
@@ -467,49 +461,20 @@ function QRCustomizer() {
     switch (activeTab) {
       case 'presets': return renderPresets();
       case 'colors': return renderColors();
-      case 'shape': return renderShape();
-      case 'mask': return renderMask();
+      case 'style': return renderStyle();
       case 'logo': return renderLogo();
-      case 'advanced': return renderAdvanced();
+      case 'settings': return renderSettings();
       default: return null;
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Undo/Redo controls */}
+      {/* Header */}
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
           Customize Style
         </span>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={undo}
-            disabled={!canUndo}
-            className={cn(
-              'p-2 rounded-lg transition-colors',
-              canUndo 
-                ? 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300' 
-                : 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
-            )}
-            title="Undo (Ctrl+Z)"
-          >
-            <Undo2 className="w-4 h-4" />
-          </button>
-          <button
-            onClick={redo}
-            disabled={!canRedo}
-            className={cn(
-              'p-2 rounded-lg transition-colors',
-              canRedo 
-                ? 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300' 
-                : 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
-            )}
-            title="Redo (Ctrl+Y)"
-          >
-            <Redo2 className="w-4 h-4" />
-          </button>
-        </div>
       </div>
       
       {/* Tab Navigation */}

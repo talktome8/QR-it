@@ -8,5 +8,4 @@ export { default as Modal } from './Modal';
 export { default as Card } from './Card';
 export { default as ColorPicker } from './ColorPicker';
 export { default as AdvancedColorPicker, AdvancedColorPicker as GradientColorPicker } from './AdvancedColorPicker';
-export { default as ShapeEditor } from './ShapeEditor';
 export { ToastProvider, useToast } from './Toast';

@@ -3,7 +3,6 @@ import QRCodeStyling from 'qr-code-styling';
 import { QrCode, Download, Share2, Save, Check, AlertTriangle, ChevronDown, FileImage, FileCode, Printer } from 'lucide-react';
 import { useQR } from '@/hooks/useQRContext';
 import { useToast } from '@/components/common/Toast';
-import { assessScannability } from '@/utils/validators';
 import { cn, copyToClipboard } from '@/utils/helpers';
 import Button from '@/components/common/Button';
 
@@ -23,6 +22,77 @@ function convertGradient(gradient) {
 }
 
 /**
+ * Calculate color contrast ratio
+ */
+function getContrastRatio(color1, color2) {
+  const getLuminance = (hex) => {
+    const rgb = parseInt(hex.replace('#', ''), 16);
+    const r = ((rgb >> 16) & 255) / 255;
+    const g = ((rgb >> 8) & 255) / 255;
+    const b = (rgb & 255) / 255;
+    const toLinear = (c) => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  };
+  
+  try {
+    const l1 = getLuminance(color1);
+    const l2 = getLuminance(color2);
+    const lighter = Math.max(l1, l2);
+    const darker = Math.min(l1, l2);
+    return (lighter + 0.05) / (darker + 0.05);
+  } catch {
+    return 21;
+  }
+}
+
+/**
+ * Assess QR code scannability
+ */
+function assessScannability(config) {
+  const warnings = [];
+  const suggestions = [];
+  
+  // Check contrast
+  const fgColor = config.dotsColor || '#000000';
+  const bgColor = config.transparentBackground ? '#ffffff' : (config.backgroundColor || '#ffffff');
+  const contrast = getContrastRatio(fgColor, bgColor);
+  
+  if (contrast < 3) {
+    warnings.push('Very low contrast');
+    suggestions.push('Increase contrast between QR code and background colors for reliable scanning');
+  } else if (contrast < 4) {
+    warnings.push('Low contrast');
+    suggestions.push('Consider using darker foreground or lighter background colors');
+  }
+  
+  // Check margin
+  if (config.margin < 4) {
+    warnings.push('Small quiet zone');
+    suggestions.push('Add at least 10px margin for reliable scanning');
+  }
+  
+  // Check logo size
+  if (config.image && config.imageSize > 0.35) {
+    warnings.push('Large logo');
+    suggestions.push('Reduce logo size to under 30% for better scan reliability');
+  }
+  
+  // Check error correction with logo
+  if (config.image && config.errorCorrectionLevel !== 'H') {
+    warnings.push('Logo without high error correction');
+    suggestions.push('Use High error correction level when adding a logo');
+  }
+
+  // Determine quality
+  let quality = 'excellent';
+  if (warnings.length === 1) quality = 'good';
+  if (warnings.length === 2) quality = 'fair';
+  if (warnings.length >= 3 || contrast < 3) quality = 'poor';
+  
+  return { quality, warnings, suggestions, contrast };
+}
+
+/**
  * QR Code Preview component
  * Renders the QR code with real-time updates and provides download/share options
  */
@@ -39,7 +109,6 @@ function QRPreview({ onSave }) {
   // Create/update QR code instance when config changes
   useEffect(() => {
     if (!qrConfig.data) {
-      // Clear the container when there's no data
       if (containerRef.current) {
         containerRef.current.innerHTML = '';
       }
@@ -50,7 +119,7 @@ function QRPreview({ onSave }) {
 
     setIsGenerating(true);
 
-    // Map our config to qr-code-styling options
+    // Map config to qr-code-styling options
     const options = {
       width: qrConfig.width || 300,
       height: qrConfig.height || 300,
@@ -74,11 +143,11 @@ function QRPreview({ onSave }) {
         color: qrConfig.cornersDotColor || '#000000',
       },
       backgroundOptions: {
-        color: qrConfig.backgroundColor || '#ffffff',
+        color: qrConfig.transparentBackground ? 'transparent' : (qrConfig.backgroundColor || '#ffffff'),
       },
     };
     
-    // Apply gradients if available
+    // Apply gradients
     if (qrConfig.dotsGradient) {
       options.dotsOptions.gradient = convertGradient(qrConfig.dotsGradient);
     }
@@ -88,16 +157,16 @@ function QRPreview({ onSave }) {
     if (qrConfig.cornersDotGradient) {
       options.cornersDotOptions.gradient = convertGradient(qrConfig.cornersDotGradient);
     }
-    if (qrConfig.backgroundGradient) {
+    if (qrConfig.backgroundGradient && !qrConfig.transparentBackground) {
       options.backgroundOptions.gradient = convertGradient(qrConfig.backgroundGradient);
     }
     
-    // Handle shape types
+    // Handle shape
     if (qrConfig.shapeType === 'circle') {
       options.shape = 'circle';
     }
 
-    // Add image if provided
+    // Add logo if provided
     if (qrConfig.image) {
       options.image = qrConfig.image;
       options.imageOptions = {
@@ -126,7 +195,7 @@ function QRPreview({ onSave }) {
     setIsGenerating(false);
   }, [qrConfig]);
 
-  // Download as PNG
+  // Download as PNG (supports transparency)
   const handleDownloadPNG = useCallback(async () => {
     if (!qrCodeRef.current) return;
     
@@ -135,13 +204,13 @@ function QRPreview({ onSave }) {
         name: `qr-code-${Date.now()}`,
         extension: 'png',
       });
-      success('QR code downloaded as PNG');
+      success('QR code downloaded as PNG' + (qrConfig.transparentBackground ? ' (with transparent background)' : ''));
     } catch (err) {
       error('Failed to download QR code');
     }
-  }, [success, error]);
+  }, [success, error, qrConfig.transparentBackground]);
 
-  // Download as SVG
+  // Download as SVG (supports transparency)
   const handleDownloadSVG = useCallback(async () => {
     if (!qrCodeRef.current) return;
     
@@ -150,22 +219,21 @@ function QRPreview({ onSave }) {
         name: `qr-code-${Date.now()}`,
         extension: 'svg',
       });
-      success('QR code downloaded as SVG');
+      success('QR code downloaded as SVG' + (qrConfig.transparentBackground ? ' (with transparent background)' : ''));
     } catch (err) {
       error('Failed to download QR code');
     }
-  }, [success, error]);
+  }, [success, error, qrConfig.transparentBackground]);
 
-  // Download for print (high DPI)
+  // Download high-res for print
   const handleDownloadPrint = useCallback(async (dpi = 300) => {
     if (!qrCodeRef.current) return;
     
     try {
-      // Create high-res version
-      const printSize = (dpi / 72) * qrConfig.width; // Convert to target DPI
+      const printSize = Math.round((dpi / 72) * qrConfig.width);
       const printOptions = {
         ...qrCodeRef.current._options,
-        width: Math.min(printSize, 2000), // Cap at 2000px
+        width: Math.min(printSize, 2000),
         height: Math.min(printSize, 2000),
       };
       
@@ -192,7 +260,7 @@ function QRPreview({ onSave }) {
     }
   }, [getShareableLink, success, error]);
 
-  // Get scannability indicator
+  // Scannability indicator
   const getScannabilityIndicator = () => {
     if (!scannability) return null;
 
@@ -203,21 +271,35 @@ function QRPreview({ onSave }) {
       poor: 'text-red-500',
     };
 
+    const bgColors = {
+      excellent: 'bg-green-50 dark:bg-green-900/20',
+      good: 'bg-green-50 dark:bg-green-900/20',
+      fair: 'bg-yellow-50 dark:bg-yellow-900/20',
+      poor: 'bg-red-50 dark:bg-red-900/20',
+    };
+
     const labels = {
       excellent: 'Excellent',
       good: 'Good',
-      fair: 'Fair',
-      poor: 'Poor',
+      fair: 'Fair - May have issues',
+      poor: 'Poor - Likely to fail',
     };
 
     return (
-      <div className={cn('flex items-center gap-2 text-sm', colors[scannability.quality])}>
-        {scannability.quality === 'poor' || scannability.quality === 'fair' ? (
-          <AlertTriangle className="w-4 h-4" />
-        ) : (
-          <Check className="w-4 h-4" />
+      <div className={cn('p-3 rounded-lg', bgColors[scannability.quality])}>
+        <div className={cn('flex items-center gap-2 text-sm font-medium', colors[scannability.quality])}>
+          {scannability.quality === 'poor' || scannability.quality === 'fair' ? (
+            <AlertTriangle className="w-4 h-4" />
+          ) : (
+            <Check className="w-4 h-4" />
+          )}
+          <span>Scan Quality: {labels[scannability.quality]}</span>
+        </div>
+        {scannability.suggestions.length > 0 && (
+          <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+            {scannability.suggestions[0]}
+          </p>
         )}
-        <span>Scan Quality: {labels[scannability.quality]}</span>
       </div>
     );
   };
@@ -229,9 +311,15 @@ function QRPreview({ onSave }) {
       {/* Preview Container */}
       <div 
         className={cn(
-          'qr-preview-container flex-1',
-          hasQR && 'has-qr'
+          'flex-1 flex items-center justify-center p-6 rounded-xl',
+          'bg-gray-50 dark:bg-gray-800/50 border-2 border-dashed border-gray-200 dark:border-gray-700',
+          hasQR && 'border-solid bg-white dark:bg-gray-800'
         )}
+        style={hasQR && qrConfig.transparentBackground ? {
+          backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)',
+          backgroundSize: '20px 20px',
+          backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px'
+        } : {}}
       >
         {!hasQR ? (
           <div className="text-center text-gray-400">
@@ -246,20 +334,24 @@ function QRPreview({ onSave }) {
         ) : (
           <div 
             ref={containerRef} 
-            className="qr-code-container transition-all duration-300"
+            className="transition-all duration-300"
           />
         )}
       </div>
 
+      {/* Transparent Background Indicator */}
+      {hasQR && qrConfig.transparentBackground && (
+        <div className="mt-2 text-center">
+          <span className="text-xs text-gray-500 dark:text-gray-400">
+            ✓ Transparent background enabled (checkerboard shows transparency)
+          </span>
+        </div>
+      )}
+
       {/* Scannability Indicator */}
       {hasQR && scannability && (
-        <div className="mt-4 p-3 bg-gray-50 dark:bg-slate-800 rounded-lg">
+        <div className="mt-4">
           {getScannabilityIndicator()}
-          {scannability.warnings.length > 0 && (
-            <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-              {scannability.suggestions[0]}
-            </div>
-          )}
         </div>
       )}
 
@@ -286,7 +378,9 @@ function QRPreview({ onSave }) {
                 >
                   <FileImage className="w-4 h-4 text-primary-500" />
                   <div>
-                    <div className="font-medium text-gray-900 dark:text-gray-100">PNG Image</div>
+                    <div className="font-medium text-gray-900 dark:text-gray-100">
+                      PNG Image {qrConfig.transparentBackground && '(Transparent)'}
+                    </div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">Best for web & digital use</div>
                   </div>
                 </button>
@@ -296,7 +390,9 @@ function QRPreview({ onSave }) {
                 >
                   <FileCode className="w-4 h-4 text-secondary-500" />
                   <div>
-                    <div className="font-medium text-gray-900 dark:text-gray-100">SVG Vector</div>
+                    <div className="font-medium text-gray-900 dark:text-gray-100">
+                      SVG Vector {qrConfig.transparentBackground && '(Transparent)'}
+                    </div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">Scalable, ideal for design tools</div>
                   </div>
                 </button>

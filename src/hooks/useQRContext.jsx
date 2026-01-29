@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 /**
  * Enhanced QR Configuration with advanced design options
- * Supports gradients, metallic colors, custom shapes, and layered designs
+ * Supports gradients, metallic colors, and shapes
  */
 export const DEFAULT_QR_CONFIG = {
   // Basic data
@@ -16,7 +16,6 @@ export const DEFAULT_QR_CONFIG = {
   dotsType: 'rounded',
   dotsColor: '#000000',
   dotsGradient: null, // { type: 'linear'|'radial', colors: [{offset, color}], rotation }
-  dotsSize: 1, // 0.5 - 1.5 multiplier
   
   // Corner square options
   cornersSquareType: 'extra-rounded',
@@ -31,39 +30,18 @@ export const DEFAULT_QR_CONFIG = {
   // Background options
   backgroundColor: '#ffffff',
   backgroundGradient: null,
-  backgroundImage: null,
-  backgroundImageOpacity: 0.3,
+  transparentBackground: false, // NEW: Enable transparent background export
   
   // Logo/Center Image
   image: null,
   imageSize: 0.4,
   imageMargin: 5,
-  imageBorderRadius: 0,
   
-  // Shape mask
-  shapeMask: null, // SVG path or predefined shape
-  shapeType: 'square', // 'square', 'circle', 'rounded', 'hexagon', 'heart', 'star', 'custom'
-  customShapeSvg: null,
+  // Shape - only 'square' and 'circle' actually work with qr-code-styling
+  shapeType: 'square', // 'square' or 'circle'
   
   // Error correction
   errorCorrectionLevel: 'Q',
-  
-  // Frame styling
-  frameStyle: 'none', // 'none', 'simple', 'rounded', 'fancy'
-  frameColor: '#000000',
-  frameText: '',
-  frameTextColor: '#000000',
-  frameTextFont: 'Inter',
-  framePadding: 10,
-  
-  // Watermark
-  watermark: null,
-  watermarkOpacity: 0.1,
-  watermarkPosition: 'center',
-  
-  // Export settings
-  exportScale: 1,
-  exportFormat: 'png',
 };
 
 /**
@@ -143,20 +121,6 @@ export const METALLIC_COLORS = {
       { offset: 1, color: '#DDA0DD' },
     ],
   },
-};
-
-/**
- * Shape presets for QR masks
- */
-export const SHAPE_PRESETS = {
-  square: { name: 'Square', svg: null },
-  circle: { name: 'Circle', svg: '<circle cx="50" cy="50" r="50"/>' },
-  rounded: { name: 'Rounded', svg: '<rect x="0" y="0" width="100" height="100" rx="20" ry="20"/>' },
-  hexagon: { name: 'Hexagon', svg: '<polygon points="50,0 100,25 100,75 50,100 0,75 0,25"/>' },
-  heart: { name: 'Heart', svg: '<path d="M50,88 C20,60 0,40 0,25 C0,10 15,0 30,0 C40,0 50,10 50,20 C50,10 60,0 70,0 C85,0 100,10 100,25 C100,40 80,60 50,88 Z"/>' },
-  star: { name: 'Star', svg: '<polygon points="50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35"/>' },
-  shield: { name: 'Shield', svg: '<path d="M50,0 L100,20 L100,50 C100,80 75,95 50,100 C25,95 0,80 0,50 L0,20 Z"/>' },
-  diamond: { name: 'Diamond', svg: '<polygon points="50,0 100,50 50,100 0,50"/>' },
 };
 
 /**
