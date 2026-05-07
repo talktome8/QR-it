@@ -202,7 +202,7 @@ function HomePage() {
               QR codes for every use case
             </h2>
             <p className="text-lg text-gray-600">
-              From personal to professional, we've got you covered
+              From personal to professional, we have got you covered
             </p>
           </div>
 

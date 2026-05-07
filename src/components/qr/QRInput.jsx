@@ -1,11 +1,10 @@
-import { useState, useCallback } from 'react';
-import { Link2, Mail, Phone, MessageSquare, Wifi, FileText, Type } from 'lucide-react';
+import { useState, useCallback, useEffect } from 'react';
+import { Link2, Mail, Phone, MessageSquare, Wifi, Type } from 'lucide-react';
 import { useQR } from '@/hooks/useQRContext';
 import { useDebounce } from '@/hooks/useDebounce';
 import { validateQRData, detectDataType } from '@/utils/validators';
 import Input from '@/components/common/Input';
 import Textarea from '@/components/common/Textarea';
-import Tabs from '@/components/common/Tabs';
 import { cn } from '@/utils/helpers';
 
 /**
@@ -37,11 +36,11 @@ function QRInput() {
   const debouncedUpdate = useDebounce(localValue, 300);
 
   // Update QR config when debounced value changes
-  useState(() => {
+  useEffect(() => {
     if (debouncedUpdate !== qrConfig.data) {
       updateConfig('data', debouncedUpdate);
     }
-  }, [debouncedUpdate]);
+  }, [debouncedUpdate, qrConfig.data, updateConfig]);
 
   // Handle input change
   const handleInputChange = useCallback((value) => {
@@ -199,7 +198,7 @@ function QRInput() {
         )}>
           {validation.valid ? (
             <>
-              <span className="font-medium">✓ Valid {validation.type}</span>
+              <span className="font-medium">Valid {validation.type}</span>
               {detectedType !== inputType && inputType !== 'text' && (
                 <span className="text-gray-500">
                   (detected as {detectedType})

@@ -106,13 +106,13 @@ function GeneratorPage() {
 
         {/* Tips Section */}
         <div className="mt-8 p-6 bg-gradient-to-r from-primary-50 to-secondary-50 dark:from-primary-900/20 dark:to-secondary-900/20 rounded-2xl border border-primary-100 dark:border-primary-800">
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">💡 Pro Tips</h3>
+          <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">Pro Tips</h3>
           <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
-            <li>• Use high error correction (H) when adding a logo for better scan reliability</li>
-            <li>• Keep good contrast between the QR code and background colors</li>
-            <li>• Test your QR code before printing by scanning with your phone</li>
-            <li>• SVG format is best for print materials, PNG for digital use</li>
-            <li>• Try gradient colors for eye-catching designs - metallic presets look great!</li>
+            <li>Use high error correction (H) when adding a logo for better scan reliability</li>
+            <li>Keep good contrast between the QR code and background colors</li>
+            <li>Test your QR code before printing by scanning with your phone</li>
+            <li>SVG format is best for print materials, PNG for digital use</li>
+            <li>Try gradient colors for eye-catching designs - metallic presets look great!</li>
           </ul>
         </div>
       </div>

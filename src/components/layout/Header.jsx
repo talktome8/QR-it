@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Menu, X, QrCode, Sparkles, Bookmark, LayoutTemplate, Sun, Moon } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -8,7 +8,6 @@ import { useTheme } from '@/hooks/useTheme';
  */
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const location = useLocation();
   const { theme, toggleTheme } = useTheme();
 
   const navLinks = [
@@ -16,8 +15,6 @@ function Header() {
     { to: '/templates', label: 'Templates', icon: LayoutTemplate },
     { to: '/saved', label: 'Saved', icon: Bookmark },
   ];
-
-  const isActive = (path) => location.pathname === path;
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-gray-100 dark:border-slate-800">

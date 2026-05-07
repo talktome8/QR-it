@@ -5,13 +5,12 @@ import {
   Edit2, 
   Copy, 
   ExternalLink, 
-  MoreVertical,
   Clock,
   Bookmark
 } from 'lucide-react';
 import { useQR } from '@/hooks/useQRContext';
 import { useToast } from '@/components/common/Toast';
-import { Button, Card, Modal, Input } from '@/components/common';
+import { Button, Card, Modal } from '@/components/common';
 import { formatDate, truncate, copyToClipboard } from '@/utils/helpers';
 
 /**
@@ -22,7 +21,6 @@ function SavedPage() {
   const { savedDesigns, loadDesign, deleteDesign, getShareableLink, setQRConfig } = useQR();
   const { success, error } = useToast();
 
-  const [selectedDesign, setSelectedDesign] = useState(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [designToDelete, setDesignToDelete] = useState(null);
 
@@ -204,8 +202,8 @@ function SavedPage() {
         {/* Storage Info */}
         {savedDesigns.length > 0 && (
           <div className="mt-8 p-4 bg-blue-50 rounded-xl text-sm text-blue-700">
-            <strong>Note:</strong> Designs are saved in your browser's local storage. 
-            They won't sync across devices or browsers. For permanent backup, use the 
+            <strong>Note:</strong> Designs are saved in your browser&apos;s local storage. 
+            They will not sync across devices or browsers. For permanent backup, use the 
             share link to save your designs.
           </div>
         )}

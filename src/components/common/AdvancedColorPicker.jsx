@@ -1,7 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { HexColorPicker, HexColorInput } from 'react-colorful';
 import { 
-  Palette, 
   Sparkles, 
   Layers, 
   Circle, 
@@ -326,7 +325,7 @@ export function AdvancedColorPicker({
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm text-slate-700 dark:text-slate-300">Angle</span>
-                      <span className="text-sm text-slate-500">{gradientRotation}°</span>
+                      <span className="text-sm text-slate-500">{gradientRotation} deg</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <input

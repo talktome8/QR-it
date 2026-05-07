@@ -343,7 +343,7 @@ function QRPreview({ onSave }) {
       {hasQR && qrConfig.transparentBackground && (
         <div className="mt-2 text-center">
           <span className="text-xs text-gray-500 dark:text-gray-400">
-            ✓ Transparent background enabled (checkerboard shows transparency)
+            Transparent background enabled (checkerboard shows transparency)
           </span>
         </div>
       )}
