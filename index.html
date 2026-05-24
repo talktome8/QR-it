@@ -4,24 +4,57 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="QR-it - Generate beautiful, custom-designed QR codes for any URL or text. Free, fast, and reliable." />
-    <meta name="keywords" content="QR code, generator, custom QR, QR design, free QR code" />
+    <meta name="description" content="QR-it is a browser-based QR code generator for creating styled QR codes for links, contact details, WiFi credentials, payments, and everyday sharing." />
+    <meta name="keywords" content="QR code generator, custom QR code, QR design, SVG QR code, PNG QR code" />
     <meta name="author" content="QR-it" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0ea5e9" />
+    <link rel="canonical" href="https://qr-it.raztom.com/" />
     
     <!-- Open Graph / Social Media -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="QR-it - Custom QR Code Generator" />
-    <meta property="og:description" content="Generate beautiful, custom-designed QR codes for any URL or text." />
+    <meta property="og:site_name" content="QR-it" />
+    <meta property="og:title" content="QR-it | Custom QR Code Generator" />
+    <meta property="og:description" content="Create styled QR codes for URLs, contact details, WiFi credentials, payment links, and downloadable PNG or SVG assets." />
+    <meta property="og:url" content="https://qr-it.raztom.com/" />
+    <meta property="og:image" content="https://qr-it.raztom.com/favicon.svg" />
+    <meta property="og:image:type" content="image/svg+xml" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="QR-it | Custom QR Code Generator" />
+    <meta name="twitter:description" content="Create styled, downloadable QR codes for links, contact details, WiFi credentials, and payment sharing." />
+    <meta name="twitter:image" content="https://qr-it.raztom.com/favicon.svg" />
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "QR-it",
+        "url": "https://qr-it.raztom.com/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "description": "Browser-based QR code generator for creating styled QR codes for links, contact details, WiFi credentials, payments, and everyday sharing.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
     
-    <title>QR-it - Custom QR Code Generator</title>
+    <title>QR-it | Custom QR Code Generator</title>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Cloudflare Web Analytics -->
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff8141d2db6d45b59525ed4d9749f7cf"}'></script>
+    <!-- End Cloudflare Web Analytics -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
