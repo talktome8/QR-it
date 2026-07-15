@@ -1,6 +1,8 @@
 # QR-it 🎨
+## Live Demo
+[Open QR-it](https://qr-it.raztom.com/)
 
-A modern, feature-rich web application for generating custom-designed QR codes with reliable scanning. Built with React, Vite, and Tailwind CSS.
+A free, no-signup QR code generator with custom designs, templates, logo support, scanability checks, and PNG/SVG exports. Built with React, Vite, and Tailwind CSS.
 
 ## ✨ Features
 
